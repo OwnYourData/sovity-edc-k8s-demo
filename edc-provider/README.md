@@ -2,7 +2,7 @@
 
 This folder contains instructions and files required to deploy the **provider instance** of the Sovity Dataspace Connector Community Edition (EDC-CE).
 
-📍 An example provider instance is hosted here: [https://edc-provider.ownyourdata.eu](https://edc-provider.ownyourdata.eu)
+📍 An example provider instance is hosted here: https://edc-provider.ownyourdata.eu
 
 ## 📦 Included Resources
 
@@ -52,7 +52,7 @@ Perform the following steps:
   ```
 * apply deployment:
   ```bash
-  kubectl apply -f configmap.yaml
+  kubectl apply -f deployment.yaml
   ```
   verify that it works:
   ```bash
@@ -81,6 +81,14 @@ Perform the following steps:
   kubectl apply -f ingress.yaml
   kubectl apply -f certificate.yaml
   ```
+
+### What can go wrong
+#### Missing Issuer in namespace `edc-provider`
+```bash
+kubectl get issuer letsencrypt-prod -n default -o yaml | \
+  sed 's/namespace: default/namespace: edc-provider/' | \
+  kubectl apply -f -
+```
 
 ## 🔍 Verifying Deployment
 

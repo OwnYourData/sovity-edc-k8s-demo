@@ -2,8 +2,8 @@
 
 This repository provides a fully YAML-based Kubernetes deployment setup for **two Sovity Dataspace Connector Community Edition (EDC-CE)** instances:
 
-- 📦 [**Provider instance** setup instructions](tree/main/edc-provider/README.md)
-- 📦 [**Consumer instance** setup instructions](tree/main/edc-consumer/README.md)
+- 📦 [**Provider instance** setup instructions](blob/main/edc-provider/README.md)
+- 📦 [**Consumer instance** setup instructions](blob/main/edc-consumer/README.md)
 
 Each instance includes a Control Plane and an integrated Data Plane and is deployed using manifests only.
 
