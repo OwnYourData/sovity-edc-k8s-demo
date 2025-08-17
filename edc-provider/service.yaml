@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: edc-provider
+  namespace: edc-provider
+spec:
+  selector:
+    app: edc-provider
+  type: NodePort
+  ports:
+    - name: management
+      port: 8182
+      targetPort: 8182
+    - name: control
+      port: 8183
+      targetPort: 8183
+    - name: public
+      port: 8184
+      targetPort: 8184

@@ -1,0 +1,15 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: edc-provider-tls
+  namespace: edc-provider
+  annotations:
+    cert-manager.io/issuer: "letsencrypt-prod"
+spec:
+  secretName: edc-provider-tls
+  issuerRef:
+    group: cert-manager.io
+    name: letsencrypt-prod
+    kind: Issuer
+  dnsNames:
+  - 'edc-provider.ownyourdata.eu'

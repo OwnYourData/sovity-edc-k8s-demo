@@ -1,0 +1,20 @@
+#!/bin/bash
+
+export PROVIDER_API_KEY=$(openssl rand -hex 32)
+if [ -z "$POSTGRES_PASSWORD" ]; then
+  echo "❌ Error: POSTGRES_PASSWORD environment variable is not set."
+  exit 1
+fi
+SECRET_FILE="edc-secrets.yaml"
+cat > "$SECRET_FILE" <<EOF
+apiVersion: v1
+kind: Secret
+metadata:
+  name: edc-secrets
+  namespace: edc-provider
+type: Opaque
+stringData:
+  EDC_API_AUTH_KEY: "$PROVIDER_API_KEY"
+  POSTGRES_PASSWORD: "$POSTGRES_PASSWORD"
+EOF
+kubectl apply -f "$SECRET_FILE"

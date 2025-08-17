@@ -1,0 +1,38 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: edc-provider
+  namespace: edc-provider
+  annotations:
+    cert-manager.io/issuer: "letsencrypt-prod"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - edc-provider.ownyourdata.eu
+      secretName: edc-provider-tls
+  rules:
+    - host: edc-provider.ownyourdata.eu
+      http:
+        paths:
+          - path: /management
+            pathType: Prefix
+            backend:
+              service:
+                name: edc-provider
+                port:
+                  number: 8182
+          - path: /control
+            pathType: Prefix
+            backend:
+              service:
+                name: edc-provider
+                port:
+                  number: 8183
+          - path: /api/public
+            pathType: Prefix
+            backend:
+              service:
+                name: edc-provider
+                port:
+                  number: 8184
