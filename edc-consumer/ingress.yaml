@@ -1,0 +1,39 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: edc-consumer
+  namespace: edc-consumer
+  annotations:
+    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - edc-consumer.data-container.net
+      secretName: edc-consumer-tls
+  rules:
+    - host: edc-consumer.data-container.net
+      http:
+        paths:
+          - path: /management
+            pathType: Prefix
+            backend:
+              service:
+                name: edc-consumer
+                port:
+                  number: 8182
+          - path: /control
+            pathType: Prefix
+            backend:
+              service:
+                name: edc-consumer
+                port:
+                  number: 8183
+          - path: /api/public
+            pathType: Prefix
+            backend:
+              service:
+                name: edc-consumer
+                port:
+                  number: 8184

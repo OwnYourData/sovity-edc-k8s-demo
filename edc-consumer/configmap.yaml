@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: edc-config
+  namespace: edc-consumer
+data:
+  WEB_HTTP_MANAGEMENT_PORT: "8182"
+  WEB_HTTP_MANAGEMENT_PATH: "/management"
+  WEB_HTTP_CONTROL_PORT: "8183"
+  WEB_HTTP_CONTROL_PATH: "/control"
+  WEB_HTTP_PUBLIC_PORT: "8184"
+  WEB_HTTP_PUBLIC_PATH: "/api/public"
+  EDC_DATABASE_HOST: "postgres.default.svc.cluster.local"
+  EDC_DATABASE_NAME: "edc_consumer"
+  EDC_DATABASE_USER: "postgres"
+  EDC_API_MANAGEMENT_HEALTH_CHECK_ENABLED: "true"
+  EDC_PARTICIPANT_ID: "did:web:oydid.ownyourdata.eu:zQmcEcBqkCNqp8JjDw3koQXcXhRySRUC9VqgQehvsu8yatA"
+  sovity.deployment.kind: "control-plane-with-integrated-data-plane"
+  sovity.management.api.iam.kind: "management-iam-api-key"
+  sovity.dataspace.kind: "sovity-mock-iam"
+  sovity.edc.fqdn.internal: "edc-consumer.data-container.net"
+  sovity.edc.fqdn.public: "edc-consumer.data-container.net"
+  sovity.jdbc.url: "jdbc:postgresql://postgres.default.svc.cluster.local:5432/edc_consumer"
+  sovity.jdbc.user: "postgres"

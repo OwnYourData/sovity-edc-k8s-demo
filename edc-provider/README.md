@@ -20,7 +20,7 @@ This folder contains instructions and files required to deploy the **provider in
 
 Before you start gather the following information:
 * DB information (host, user, password)
-* DID
+* a DID for your provider
 
 Perform the following steps:
 * create namespace `edc-provider`:

@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: edc-consumer-tls
+  namespace: edc-consumer
+spec:
+  secretName: edc-consumer-tls
+  issuerRef:
+    name: letsencrypt-prod
+    kind: ClusterIssuer
+    group: cert-manager.io
+  dnsNames:
+    - edc-consumer.data-container.net

@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edc-consumer
+  namespace: edc-consumer
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: edc-consumer
+  template:
+    metadata:
+      labels:
+        app: edc-consumer
+    spec:
+      containers:
+        - name: edc
+          image: ghcr.io/sovity/edc-ce:latest
+          ports:
+            - containerPort: 8182
+            - containerPort: 8183
+            - containerPort: 8184
+          env:
+            - name: sovity.jdbc.password
+              valueFrom:
+                secretKeyRef:
+                  name: consumer-secrets
+                  key: POSTGRES_PASSWORD
+            - name: EDC_API_AUTH_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: consumer-secrets
+                  key: EDC_API_AUTH_KEY
+          envFrom:
+            - configMapRef:
+                name: edc-config
