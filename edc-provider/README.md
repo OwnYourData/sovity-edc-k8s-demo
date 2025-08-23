@@ -38,38 +38,53 @@ Perform the following steps to deploy the connector:
   ```
 
 2) create `provider-secrets.yaml` by supplying your Postgres password and generating a new API key using the following [script](create-secret.sh):
-  ```bash
-  export POSTGRES_PASSWORD="your-secure-db-password"
-  export PROVIDER_API_KEY=$(openssl rand -hex 32)
-  SECRET_FILE="provider-secrets.yaml"
-  cat > "$SECRET_FILE" <<EOF
-  apiVersion: v1
-  kind: Secret
-  metadata:
-    name: provider-secrets
-    namespace: edc-provider
-  type: Opaque
-  stringData:
-    EDC_API_AUTH_KEY: "$PROVIDER_API_KEY"
-    POSTGRES_PASSWORD: "$POSTGRES_PASSWORD"
-  EOF
-  kubectl apply -f "$SECRET_FILE"
-  ```
+    ```bash
+    export POSTGRES_PASSWORD="your-secure-db-password"
+    export PROVIDER_API_KEY=$(openssl rand -hex 32)
+    if [ -z "$PROVIDER_API_KEY" ]; then
+      echo "❌ Error: PROVIDER_API_KEY environment variable is not set."
+      exit 1
+    fi
+    if [ -z "$POSTGRES_PASSWORD" ]; then
+      echo "❌ Error: POSTGRES_PASSWORD environment variable is not set."
+      exit 1
+    fi
+    SECRET_FILE="provider-secrets.yaml"
+    cat > "$SECRET_FILE" <<EOF
+    apiVersion: v1
+    kind: Secret
+    metadata:
+      name: provider-secrets
+      namespace: edc-provider
+    type: Opaque
+    stringData:
+      EDC_API_AUTH_KEY: "$PROVIDER_API_KEY"
+      POSTGRES_PASSWORD: "$POSTGRES_PASSWORD"
+    EOF
+    kubectl apply -f "$SECRET_FILE"
+    ```
+
 3) set required environment variables in `configmap.yaml`:
   ([list of available options](https://github.com/sovity/edc-ce/blob/main/docs/deployment-guide/config/connector-ce/README.md))
-  ```bash
-  kubectl apply -f configmap.yaml
-  ```
+    ```bash
+    kubectl apply -f configmap.yaml
+    ```
+
 4) apply deployment:
-  ```bash
-  kubectl apply -f deployment.yaml
-  ```
+    ```bash
+    kubectl apply -f deployment.yaml
+    ```
+    *Note:* wait for the pod to start and you see in the log something similar to:
+    ```
+    [INFO] Log4jMonitor - Runtime 0198d758-aa89-75bf-a294-4b0d78893404 ready
+    ```
+
 5) apply `service.yaml` / `ingress.yaml` / `certificate.yaml`:
-  ```bash  
-  kubectl apply -f service.yaml
-  kubectl apply -f ingress.yaml
-  kubectl apply -f certificate.yaml
-  ```
+    ```bash  
+    kubectl apply -f service.yaml
+    kubectl apply -f ingress.yaml
+    kubectl apply -f certificate.yaml
+    ```
 
 ### 🔍 Verifying Connector Deployment
 
@@ -105,6 +120,9 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 
 #### 🌐 API Access Test
 Make sure the `PROVIDER_API_KEY` environment variable is still exported in your shell session.
+*Note:* to access the public instance use
+`export PROVIDER_API_KEY="5b6e4f5d12ab67c44c711fb96c1da7507d60f4b24dd5569228664aaa5271d024"
+
 ```bash
 curl -H "X-Api-Key: $PROVIDER_API_KEY" https://edc-provider.ownyourdata.eu/management/wrapper/ui/pages/dashboard-page
 ```
@@ -152,9 +170,9 @@ kubectl get issuer letsencrypt-prod -n default -o yaml | \
 
 Once the connector is successfully running, you can deploy the UI:
 1) apply UI deployment:
-  ```bash
-  kubectl apply -f deployment-ui.yaml
-  ```
+    ```bash
+    kubectl apply -f deployment-ui.yaml
+    ```
 2) apply `service-ui.yaml` and `ingress-ui.yaml`:
   ```bash  
   kubectl apply -f service-ui.yaml
@@ -167,7 +185,7 @@ Once the connector is successfully running, you can deploy the UI:
 
 ```bash
 kubectl get pods -n edc-provider
-kubectl logs -n edc-provider deployment/edc-provider
+kubectl logs -n edc-provider deployment/provider-ui
 ```
 
 should show something similar to:
