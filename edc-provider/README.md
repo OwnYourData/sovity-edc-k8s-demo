@@ -20,7 +20,6 @@ This guide provides instructions and files required to deploy the **provider ins
 | [`ingress-ui.yaml`](ingress-ui.yaml)  | Ingress configuration for UI component  |
 
 
-
 ## 🔧 Connector Deployment Instructions
 
 Before you start, gather the following information:

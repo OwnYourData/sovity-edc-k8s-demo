@@ -15,7 +15,7 @@ cat > "$SECRET_FILE" <<EOF
 apiVersion: v1
 kind: Secret
 metadata:
-  name: edc-secrets
+  name: provider-secrets
   namespace: edc-provider
 type: Opaque
 stringData:

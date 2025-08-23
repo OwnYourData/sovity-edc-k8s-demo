@@ -1,23 +1,23 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: provider-ui
-  namespace: edc-provider
+  name: consumer-ui
+  namespace: edc-consumer
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: provider-ui
+      app: consumer-ui
   template:
     metadata:
       labels:
-        app: provider-ui
+        app: consumer-ui
     spec:
       containers:
-        - name: provider-ui
+        - name: consumer-ui
           image: ghcr.io/sovity/edc-ce-ui:15.0.1
           ports:
-            - containerPort: 3000
+            - containerPort: 8080
           env:
             - name: NEXT_PUBLIC_MANAGEMENT_API_URL
               value: "/management"
