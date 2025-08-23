@@ -10,29 +10,34 @@ This folder contains instructions and files required to deploy the **provider in
 |--------------------|--------------------------------|
 | [`namespace.yaml`](namespace.yaml) | Creates a dedicated namespace `edc-provider` |
 | [`provider-secrets.yaml`](provider-secrets.yaml) | Contains API auth key and database password |
-| `configmap.yaml`   | Configuration for environment variables |
-| `deployment.yaml`  | Deployment of the EDC Connector |
-| `service.yaml`     | Internal Kubernetes service     |
-| `ingress.yaml`     | Ingress configuration with TLS  |
-| `certificate.yaml` | Lets Encrypt certificate for edc-provider.ownyourdata.eu |
-| `deployment-ui.yaml` | Deployment of the UI component  |
-| `service-ui.yaml`  | Service for UI component |
-| `ingress-ui.yaml`  | Ingress configuration for UI component  |
+| [`configmap.yaml`](configmap.yaml) | Configuration for environment variables |
+| [`deployment.yaml`](deployment.yaml) | Deployment of the EDC Connector |
+| [`service.yaml`](service.yaml) | Internal Kubernetes service     |
+| [`ingress.yaml`](ingress.yaml) | Ingress configuration with TLS  |
+| [`certificate.yaml`](certificate.yaml) | Lets Encrypt certificate for edc-provider.ownyourdata.eu |
+| [`deployment-ui.yaml`](deployment-ui.yaml) | Deployment of the UI component  |
+| [`service-ui.yaml`](service-ui.yaml)  | Service for UI component |
+| [`ingress-ui.yaml`](ingress-ui.yaml)  | Ingress configuration for UI component  |
 
 
 
-## 🔧 Deployment Instructions
+## 🔧 Connector Deployment Instructions
 
-Before you start gather the following information:
+Before you start, gather the following information:
 * DB information (host, user, password)
-* a DID for your provider
+* a DID for your provider (basic [instructions here](did_oyd/create_did.txt))
 
-Perform the following steps:
+Perform the following steps to deploy the connector:
 * create namespace `edc-provider`:
   ```bash
   kubectl apply -f namespace.yaml
   ```
-* create `provider-secrets.yaml` by providing your Postgres password and a newly generated API key:
+  *note:* to undo any of the following steps delete the namespace and start over
+  ```bash
+  kubectl delete namespace edc-provider
+  ```
+
+* create `provider-secrets.yaml` by providing your Postgres password and a newly generated API key using the following [script](create-secret.sh):
   ```bash
   export POSTGRES_PASSWORD="your-secure-db-password"
   export PROVIDER_API_KEY=$(openssl rand -hex 32)
@@ -59,27 +64,6 @@ Perform the following steps:
   ```bash
   kubectl apply -f deployment.yaml
   ```
-  verify that it works:
-  ```bash
-  kubectl logs deployment/edc-provider -n edc-provider
-  ```
-  should not show any errors and is similar to
-  ```
-  2025-08-16 14:29:06,736 [WARN] Log4jMonitor - Config group web.http.default has been deprecated, please configure the default api context under web.http
-  SLF4J(W): No SLF4J providers were found.
-  SLF4J(W): Defaulting to no-operation (NOP) logger implementation
-  SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
-  2025-08-16 14:29:07,764 [WARN] Log4jMonitor - No TokenDecorator was registered. The 'scope' field of outgoing protocol messages will be empty
-  2025-08-16 14:29:08,252 [INFO] FlywayExecutor - Database: jdbc:postgresql://db-cluster-postgresql.default.svc.cluster.local:5432/edc_provider (PostgreSQL 11.7)
-  2025-08-16 14:29:08,399 [INFO] DbValidate - Successfully validated 3 migrations (execution time 00:00.087s)
-  2025-08-16 14:29:08,438 [INFO] DbMigrate - Current version of schema "public": 14.0.0
-  2025-08-16 14:29:08,443 [INFO] DbMigrate - Schema "public" is up to date. No migration necessary.
-  2025-08-16 14:29:08,832 [INFO] Log4jMonitor - S3: edc.aws.access.key and edc.aws.secret.access.key were not found in the vault, DefaultCredentialsProvider will be used
-  2025-08-16 14:29:13,336 [WARN] Log4jMonitor - Regenerated keys: private key alias = transfer-proxy-private, certificate alias = transfer-proxy-public
-  2025-08-16 14:29:13,540 [INFO] Log4jMonitor - Data Plane Instance 'https://edc-provider.ownyourdata.eu/api/public' is already correctly registered.
-  2025-08-16 14:29:13,542 [INFO] Log4jMonitor - 114 service extensions started
-  2025-08-16 14:29:13,543 [INFO] Log4jMonitor - Runtime 0198b348-c14a-7302-988c-997cf89e6420 ready
-  ```
 * apply `service.yaml` / `ingress.yaml` / `certificate.yaml`:
   ```bash  
   kubectl apply -f service.yaml
@@ -87,24 +71,39 @@ Perform the following steps:
   kubectl apply -f certificate.yaml
   ```
 
-### What can go wrong
-#### Missing Issuer in namespace `edc-provider`
-```bash
-kubectl get issuer letsencrypt-prod -n default -o yaml | \
-  sed 's/namespace: default/namespace: edc-provider/' | \
-  kubectl apply -f -
-```
+### 🔍 Verifying Connector Deployment
 
-## 🔍 Verifying Deployment
-
-### ✅ Pod Status
+#### ✅ Pod Status
 
 ```bash
 kubectl get pods -n edc-provider
 kubectl logs -n edc-provider deployment/edc-provider
 ```
 
-### 🌐 API Access Test
+should show something similar to:
+```
+$ kubectl get pods -n edc-provider
+NAME                           READY   STATUS    RESTARTS   AGE
+edc-provider-cb8d9bd55-2d86q   1/1     Running   0          23h
+
+$ kubectl logs -n edc-provider deployment/edc-provider
+2025-08-16 14:29:06,736 [WARN] Log4jMonitor - Config group web.http.default has been deprecated, please configure the default api context under web.http
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+2025-08-16 14:29:07,764 [WARN] Log4jMonitor - No TokenDecorator was registered. The 'scope' field of outgoing protocol messages will be empty
+2025-08-16 14:29:08,252 [INFO] FlywayExecutor - Database: jdbc:postgresql://db-cluster-postgresql.default.svc.cluster.local:5432/edc_provider (PostgreSQL 11.7)
+2025-08-16 14:29:08,399 [INFO] DbValidate - Successfully validated 3 migrations (execution time 00:00.087s)
+2025-08-16 14:29:08,438 [INFO] DbMigrate - Current version of schema "public": 14.0.0
+2025-08-16 14:29:08,443 [INFO] DbMigrate - Schema "public" is up to date. No migration necessary.
+2025-08-16 14:29:08,832 [INFO] Log4jMonitor - S3: edc.aws.access.key and edc.aws.secret.access.key were not found in the vault, DefaultCredentialsProvider will be used
+2025-08-16 14:29:13,336 [WARN] Log4jMonitor - Regenerated keys: private key alias = transfer-proxy-private, certificate alias = transfer-proxy-public
+2025-08-16 14:29:13,540 [INFO] Log4jMonitor - Data Plane Instance 'https://edc-provider.ownyourdata.eu/api/public' is already correctly registered.
+2025-08-16 14:29:13,542 [INFO] Log4jMonitor - 114 service extensions started
+2025-08-16 14:29:13,543 [INFO] Log4jMonitor - Runtime 0198b348-c14a-7302-988c-997cf89e6420 ready
+```
+
+#### 🌐 API Access Test
 
 ```bash
 curl -H "X-Api-Key: $PROVIDER_API_KEY" https://edc-provider.ownyourdata.eu/management/wrapper/ui/pages/dashboard-page
@@ -139,16 +138,61 @@ should show something similar to this (from [sovity documentation](https://edc-c
   "connectorMaintainerUrl": "https://sovity.de",
   "connectorMaintainerName": "sovity GmbH"
 }
-``
+```
 
----
+### What can go wrong
+#### Missing Issuer in namespace `edc-provider`
+```bash
+kubectl get issuer letsencrypt-prod -n default -o yaml | \
+  sed 's/namespace: default/namespace: edc-provider/' | \
+  kubectl apply -f -
+```
 
-## 🧪 Functional Testing
+## 🔧 UI Deployment Instructions
+
+If the above was successful and you have verified Pod status and API access test, perform the following steps to deploy the UI:
+* apply UI deployment:
+  ```bash
+  kubectl apply -f deployment-ui.yaml
+  ```
+* apply `service-ui.yaml` and `ingress-ui.yaml`:
+  ```bash  
+  kubectl apply -f service-ui.yaml
+  kubectl apply -f ingress-ui.yaml
+  ```
+
+### 🔍 Verifying UI Deployment
+
+#### ✅ Pod Status
+
+```bash
+kubectl get pods -n edc-provider
+kubectl logs -n edc-provider deployment/edc-provider
+```
+
+should show something similar to:
+```
+$ kubectl get pods -n edc-provider
+NAME                           READY   STATUS    RESTARTS   AGE
+edc-provider-cb8d9bd55-2d86q   1/1     Running   0          23h
+provider-ui-68dd75dbbf-sdcxn   1/1     Running   0          23h
+
+$ kubectl logs -n edc-provider deployment/provider-ui
+  ▲ Next.js 14.2.27
+  - Local:        http://localhost:8080
+  - Network:      http://0.0.0.0:8080
+
+ ✓ Starting...
+ ✓ Ready in 475ms
+```
+
+####  🌍 Open in Web Browser
+URL: https://edc-provider.ownyourdata.eu
+
+#### 🧪 Functional Testing
 
 Use the [Walkthrough Guide](https://edc-ce.docs.sovity.de/frontend/walkthrough-guide) to:
-
 - Publish assets
-- Accept contract offers
 - Track data transfer
 
 [back to overview](/OwnYourData/sovity-edc-k8s-demo/blob/main/README.md)
