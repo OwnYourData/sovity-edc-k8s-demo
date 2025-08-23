@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
         - name: edc
-          image: ghcr.io/sovity/edc-ce:latest
+          image: ghcr.io/sovity/edc-ce:15.0.1
           ports:
             - containerPort: 8182
             - containerPort: 8183

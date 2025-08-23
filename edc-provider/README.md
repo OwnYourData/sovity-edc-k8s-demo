@@ -1,6 +1,6 @@
 # EDC-CE Deployment: Provider Instance
 
-This folder contains instructions and files required to deploy the **provider instance** of the Sovity Dataspace Connector Community Edition (EDC-CE).
+This folder contains instructions and files required to deploy the **provider instance** of the [Sovity Dataspace Connector Community Edition (EDC-CE)](https://github.com/sovity/edc-ce).
 
 📍 An example provider instance is hosted here: https://edc-provider.ownyourdata.eu
 
@@ -8,13 +8,18 @@ This folder contains instructions and files required to deploy the **provider in
 
 | File               | Purpose                        |
 |--------------------|--------------------------------|
-| `namespace.yaml`   | Creates a dedicated namespace `edc-provider` |
-| `secrets.yaml`     | Contains API auth key and database password |
+| [`namespace.yaml`](edc-provider/namespace.yaml) | Creates a dedicated namespace `edc-provider` |
+| [`provider-secrets.yaml`](edc-provider/provider-secrets.yaml) | Contains API auth key and database password |
 | `configmap.yaml`   | Configuration for environment variables |
 | `deployment.yaml`  | Deployment of the EDC Connector |
 | `service.yaml`     | Internal Kubernetes service     |
 | `ingress.yaml`     | Ingress configuration with TLS  |
-| `certificate.yaml` | Lets Encrypt certificate        |
+| `certificate.yaml` | Lets Encrypt certificate for edc-provider.ownyourdata.eu |
+| `deployment-ui.yaml` | Deployment of the UI component  |
+| `service-ui.yaml`  | Service for UI component |
+| `ingress-ui.yaml`  | Ingress configuration for UI component  |
+
+
 
 ## 🔧 Deployment Instructions
 
@@ -102,8 +107,39 @@ kubectl logs -n edc-provider deployment/edc-provider
 ### 🌐 API Access Test
 
 ```bash
-curl -H "X-Api-Key: $PROVIDER_API_KEY" https://edc-provider.ownyourdata.eu/management/v3/assets/1 
+curl -H "X-Api-Key: $PROVIDER_API_KEY" https://edc-provider.ownyourdata.eu/management/wrapper/ui/pages/dashboard-page
 ```
+should show something similar to this (from [sovity documentation](https://edc-ce.docs.sovity.de/backend/what-is-the-management-api/health-check-api)):
+```json=
+{
+  "numAssets": 0,
+  "numPolicies": 1,
+  "numContractDefinitions": 0,
+  "numContractAgreementsConsuming": 0,
+  "numContractAgreementsProviding": 0,
+  "transferProcessesConsuming": {
+    "numTotal": 0,
+    "numRunning": 0,
+    "numOk": 0,
+    "numError": 0
+  },
+  "transferProcessesProviding": {
+    "numTotal": 0,
+    "numRunning": 0,
+    "numOk": 0,
+    "numError": 0
+  },
+  "managementApiUrlShownInDashboard": "https://edc-provider.ownyourdata.eu/management",
+  "connectorEndpoint": "https://edc-provider.ownyourdata.eu/api/dsp",
+  "connectorParticipantId": "did:web:oydid.ownyourdata.eu:zQmUH1XaDWwsupdRH5jLDGkSoizqECNCibrZzMuqbsRkCQB",
+  "connectorTitle": "Example Connector",
+  "connectorDescription": "Example Connector Description",
+  "connectorCuratorUrl": "https://example.com",
+  "connectorCuratorName": "Example Company",
+  "connectorMaintainerUrl": "https://sovity.de",
+  "connectorMaintainerName": "sovity GmbH"
+}
+``
 
 ---
 

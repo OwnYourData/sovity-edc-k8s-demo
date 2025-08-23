@@ -1,0 +1,6 @@
+# create did:oyd
+echo '' | oydid create -k p256
+# did:oyd:zQmcEcBqkCNqp8JjDw3koQXcXhRySRUC9VqgQehvsu8yatA
+
+# use as did:web
+did:web:oydid.ownyourdata.eu:zQmcEcBqkCNqp8JjDw3koQXcXhRySRUC9VqgQehvsu8yatA

@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: provider-ui
+  namespace: edc-provider
+spec:
+  selector:
+    app: provider-ui
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080

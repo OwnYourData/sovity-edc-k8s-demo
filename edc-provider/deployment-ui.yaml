@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: provider-ui
+  namespace: edc-provider
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: provider-ui
+  template:
+    metadata:
+      labels:
+        app: provider-ui
+    spec:
+      containers:
+        - name: provider-ui
+          image: ghcr.io/sovity/edc-ce-ui:15.0.1
+          ports:
+            - containerPort: 8080
+          env:
+            - name: NEXT_PUBLIC_MANAGEMENT_API_URL
+              value: "/management"
+            - name: NEXT_PUBLIC_MANAGEMENT_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: provider-secrets
+                  key: EDC_API_AUTH_KEY
