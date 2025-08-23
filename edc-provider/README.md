@@ -1,6 +1,6 @@
 # EDC-CE Deployment: Provider Instance
 
-This folder contains instructions and files required to deploy the **provider instance** of the [Sovity Dataspace Connector Community Edition (EDC-CE)](https://github.com/sovity/edc-ce).
+This guide provides instructions and files required to deploy the **provider instance** of the [Sovity Dataspace Connector Community Edition (EDC-CE)](https://github.com/sovity/edc-ce).
 
 📍 An example provider instance is hosted here: https://edc-provider.ownyourdata.eu
 
@@ -14,7 +14,7 @@ This folder contains instructions and files required to deploy the **provider in
 | [`deployment.yaml`](deployment.yaml) | Deployment of the EDC Connector |
 | [`service.yaml`](service.yaml) | Internal Kubernetes service     |
 | [`ingress.yaml`](ingress.yaml) | Ingress configuration with TLS  |
-| [`certificate.yaml`](certificate.yaml) | Lets Encrypt certificate for edc-provider.ownyourdata.eu |
+| [`certificate.yaml`](certificate.yaml) | Let's Encrypt certificate for edc-provider.ownyourdata.eu |
 | [`deployment-ui.yaml`](deployment-ui.yaml) | Deployment of the UI component  |
 | [`service-ui.yaml`](service-ui.yaml)  | Service for UI component |
 | [`ingress-ui.yaml`](ingress-ui.yaml)  | Ingress configuration for UI component  |
@@ -28,16 +28,16 @@ Before you start, gather the following information:
 * a DID for your provider (basic [instructions here](did_oyd/create_did.txt))
 
 Perform the following steps to deploy the connector:
-* create namespace `edc-provider`:
+1) create namespace `edc-provider`:
   ```bash
   kubectl apply -f namespace.yaml
   ```
-  *note:* to undo any of the following steps delete the namespace and start over
+  *Note:* To undo any of the following steps, delete the namespace and start over.
   ```bash
   kubectl delete namespace edc-provider
   ```
 
-* create `provider-secrets.yaml` by providing your Postgres password and a newly generated API key using the following [script](create-secret.sh):
+2) create `provider-secrets.yaml` by supplying your Postgres password and generating a new API key using the following [script](create-secret.sh):
   ```bash
   export POSTGRES_PASSWORD="your-secure-db-password"
   export PROVIDER_API_KEY=$(openssl rand -hex 32)
@@ -55,16 +55,16 @@ Perform the following steps to deploy the connector:
   EOF
   kubectl apply -f "$SECRET_FILE"
   ```
-* set required environment variables in `configmap.yaml`:
+3) set required environment variables in `configmap.yaml`:
   ([list of available options](https://github.com/sovity/edc-ce/blob/main/docs/deployment-guide/config/connector-ce/README.md))
   ```bash
   kubectl apply -f configmap.yaml
   ```
-* apply deployment:
+4) apply deployment:
   ```bash
   kubectl apply -f deployment.yaml
   ```
-* apply `service.yaml` / `ingress.yaml` / `certificate.yaml`:
+5) apply `service.yaml` / `ingress.yaml` / `certificate.yaml`:
   ```bash  
   kubectl apply -f service.yaml
   kubectl apply -f ingress.yaml
@@ -80,7 +80,7 @@ kubectl get pods -n edc-provider
 kubectl logs -n edc-provider deployment/edc-provider
 ```
 
-should show something similar to:
+Expected output:
 ```
 $ kubectl get pods -n edc-provider
 NAME                           READY   STATUS    RESTARTS   AGE
@@ -104,7 +104,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 ```
 
 #### 🌐 API Access Test
-
+Make sure the `PROVIDER_API_KEY` environment variable is still exported in your shell session.
 ```bash
 curl -H "X-Api-Key: $PROVIDER_API_KEY" https://edc-provider.ownyourdata.eu/management/wrapper/ui/pages/dashboard-page
 ```
@@ -141,7 +141,7 @@ should show something similar to this (from [sovity documentation](https://edc-c
 ```
 
 ### What can go wrong
-#### Missing Issuer in namespace `edc-provider`
+#### ❌ Missing Issuer in `edc-provider`
 ```bash
 kubectl get issuer letsencrypt-prod -n default -o yaml | \
   sed 's/namespace: default/namespace: edc-provider/' | \
@@ -150,12 +150,12 @@ kubectl get issuer letsencrypt-prod -n default -o yaml | \
 
 ## 🔧 UI Deployment Instructions
 
-If the above was successful and you have verified Pod status and API access test, perform the following steps to deploy the UI:
-* apply UI deployment:
+Once the connector is successfully running, you can deploy the UI:
+1) apply UI deployment:
   ```bash
   kubectl apply -f deployment-ui.yaml
   ```
-* apply `service-ui.yaml` and `ingress-ui.yaml`:
+2) apply `service-ui.yaml` and `ingress-ui.yaml`:
   ```bash  
   kubectl apply -f service-ui.yaml
   kubectl apply -f ingress-ui.yaml
@@ -186,13 +186,11 @@ $ kubectl logs -n edc-provider deployment/provider-ui
  ✓ Ready in 475ms
 ```
 
-####  🌍 Open in Web Browser
+####  🌍 Open in a Web Browser
 URL: https://edc-provider.ownyourdata.eu
 
 #### 🧪 Functional Testing
 
-Use the [Walkthrough Guide](https://edc-ce.docs.sovity.de/frontend/walkthrough-guide) to:
-- Publish assets
-- Track data transfer
+Follow the [Walkthrough Guide](https://edc-ce.docs.sovity.de/frontend/walkthrough-guide) to test your deployment by publishing assets and tracking data transfers.
 
-[back to overview](/OwnYourData/sovity-edc-k8s-demo/blob/main/README.md)
+[Back to Overview](/OwnYourData/sovity-edc-k8s-demo/blob/main/README.md)
