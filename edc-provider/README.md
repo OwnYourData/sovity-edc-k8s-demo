@@ -8,8 +8,8 @@ This folder contains instructions and files required to deploy the **provider in
 
 | File               | Purpose                        |
 |--------------------|--------------------------------|
-| [`namespace.yaml`](edc-provider/namespace.yaml) | Creates a dedicated namespace `edc-provider` |
-| [`provider-secrets.yaml`](edc-provider/provider-secrets.yaml) | Contains API auth key and database password |
+| [`namespace.yaml`](namespace.yaml) | Creates a dedicated namespace `edc-provider` |
+| [`provider-secrets.yaml`](provider-secrets.yaml) | Contains API auth key and database password |
 | `configmap.yaml`   | Configuration for environment variables |
 | `deployment.yaml`  | Deployment of the EDC Connector |
 | `service.yaml`     | Internal Kubernetes service     |
