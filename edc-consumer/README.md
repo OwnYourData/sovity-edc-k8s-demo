@@ -20,7 +20,7 @@ This guide provides instructions and files required to deploy the **consumer ins
 | [`ingress-ui.yaml`](ingress-ui.yaml)  | Ingress configuration for UI component  |
 
 
-## 🔧 Provider Deployment Instructions
+## 🔧 Consumer Deployment Instructions
 
 Before you start gather the following information:
 * DB information (host, user, password)
@@ -73,9 +73,9 @@ Perform the following steps to deploy the connector:
     ```bash
     kubectl apply -f deployment.yaml
     ```
-    *Note:* wait for the pod to start and you see in the log something similar to:
+    *Note:* wait for the pod to start and you see in the logs (`kubectl logs -n edc-consumer deployment/edc-consumer`) something similar to:
     ```
-    [INFO] Log4jMonitor - Runtime 0198d758-aa89-75bf-a294-4b0d78893404 ready
+    [INFO] Log4jMonitor - Runtime 0198d7d9-ca2c-7c2f-8ea3-1a6fa040376e ready
     ```
 
 5) apply `service.yaml` / `ingress.yaml` / `certificate.yaml`:
@@ -96,13 +96,38 @@ kubectl logs -n edc-consumer deployment/edc-consumer
 
 Expected output:
 ```
-...
+$ kubectl get pods -n edc-consumer
+NAME                            READY   STATUS    RESTARTS   AGE
+edc-consumer-658f486c75-7wbqw   1/1     Running   0          2m56s
+
+$ kubectl logs -n edc-consumer deployment/edc-consumer
+2025-08-23 16:53:51,170 [WARN] Log4jMonitor - Warnings occurred during configuration evaluation:
+    - WARN web.http.control.path: Property set to 'warn if overriden' value=/control. Documentation: API Group 'Control' contains API endpoints for control plane/data plane interaction and should be non-public, this is the base path.
+    - WARN web.http.control.port: Property set to 'warn if overriden' value=8183. Documentation: API Group 'Control' contains API endpoints for control plane/data plane interaction and should be non-public, this is the port.
+    - WARN web.http.management.path: Property set to 'warn if overriden' value=/management. Documentation: API Group 'Management' contains API endpoints for EDC interaction and should be protected from unauthorized access. This is the base path.
+    - WARN web.http.management.port: Property set to 'warn if overriden' value=8182. Documentation: API Group 'Management' contains API endpoints for EDC interaction and should be protected from unauthorized access. This is the port.
+    - WARN web.http.public.path: Property set to 'warn if overriden' value=/api/public. Documentation: API Group 'Public' contains public data plane API endpoints. This is the base path.
+    - WARN web.http.public.port: Property set to 'warn if overriden' value=8184. Documentation: API Group 'Public' contains public data plane API endpoints. This is the port.
+2025-08-23 16:53:52,190 [WARN] Log4jMonitor - Config group web.http.default has been deprecated, please configure the default api context under web.http
+SLF4J(W): No SLF4J providers were found.
+SLF4J(W): Defaulting to no-operation (NOP) logger implementation
+SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
+2025-08-23 16:53:54,442 [WARN] Log4jMonitor - No TokenDecorator was registered. The 'scope' field of outgoing protocol messages will be empty
+2025-08-23 16:53:55,602 [INFO] FlywayExecutor - Database: jdbc:postgresql://postgres.default.svc.cluster.local:5432/edc_consumer (PostgreSQL 15.5)
+2025-08-23 16:53:55,805 [INFO] DbValidate - Successfully validated 3 migrations (execution time 00:00.094s)
+2025-08-23 16:53:55,971 [INFO] DbMigrate - Current version of schema "public": 14.0.0
+2025-08-23 16:53:55,982 [INFO] DbMigrate - Schema "public" is up to date. No migration necessary.
+2025-08-23 16:53:56,909 [INFO] Log4jMonitor - S3: edc.aws.access.key and edc.aws.secret.access.key were not found in the vault, DefaultCredentialsProvider will be used
+2025-08-23 16:54:02,462 [WARN] Log4jMonitor - Regenerated keys: private key alias = transfer-proxy-private, certificate alias = transfer-proxy-public
+2025-08-23 16:54:03,168 [INFO] Log4jMonitor - Data Plane Instance 'https://edc-consumer.data-container.net/api/public' is already correctly registered.
+2025-08-23 16:54:03,204 [INFO] Log4jMonitor - 114 service extensions started
+2025-08-23 16:54:03,213 [INFO] Log4jMonitor - Runtime 0198d7d9-ca2c-7c2f-8ea3-1a6fa040376e ready
 ```
 
 #### 🌐 API Access Test
 Make sure the `CONSUMER_API_KEY` environment variable is still exported in your shell session.
 *Note:* to access the public instance use
-`export CONSUMER_API_KEY="5b6e4f5d12ab67c44c711fb96c1da7507d60f4b24dd5569228664aaa5271d024"
+`export CONSUMER_API_KEY="5b6e4f5d12ab67c44c711fb96c1da7507d60f4b24dd5569228664aaa5271d024"`
 
 ```bash
 curl -H "X-Api-Key: $CONSUMER_API_KEY" https://edc-consumer.data-container.net/management/wrapper/ui/pages/dashboard-page
@@ -110,7 +135,32 @@ curl -H "X-Api-Key: $CONSUMER_API_KEY" https://edc-consumer.data-container.net/m
 should show something similar to this (from [sovity documentation](https://edc-ce.docs.sovity.de/backend/what-is-the-management-api/health-check-api)):
 ```json=
 {
-
+  "numAssets": 0,
+  "numPolicies": 1,
+  "numContractDefinitions": 0,
+  "numContractAgreementsConsuming": 0,
+  "numContractAgreementsProviding": 0,
+  "transferProcessesConsuming": {
+    "numTotal": 0,
+    "numRunning": 0,
+    "numOk": 0,
+    "numError": 0
+  },
+  "transferProcessesProviding": {
+    "numTotal": 0,
+    "numRunning": 0,
+    "numOk": 0,
+    "numError": 0
+  },
+  "managementApiUrlShownInDashboard": "https://edc-consumer.data-container.net/management",
+  "connectorEndpoint": "https://edc-consumer.data-container.net/api/dsp",
+  "connectorParticipantId": "did:web:oydid.ownyourdata.eu:zQmcEcBqkCNqp8JjDw3koQXcXhRySRUC9VqgQehvsu8yatA",
+  "connectorTitle": "Example Connector",
+  "connectorDescription": "Example Connector Description",
+  "connectorCuratorUrl": "https://example.com",
+  "connectorCuratorName": "Example Company",
+  "connectorMaintainerUrl": "https://sovity.de",
+  "connectorMaintainerName": "sovity GmbH"
 }
 ```
 
@@ -138,7 +188,18 @@ kubectl logs -n edc-consumer deployment/consumer-ui
 
 should show something similar to:
 ```
-...
+$ kubectl get pods -n edc-consumer
+NAME                            READY   STATUS    RESTARTS   AGE
+consumer-ui-cfb74666f-dv4vw     1/1     Running   0          20s
+edc-consumer-658f486c75-7wbqw   1/1     Running   0          4m53s
+
+$ kubectl logs -n edc-consumer deployment/consumer-ui
+  ▲ Next.js 14.2.27
+  - Local:        http://localhost:8080
+  - Network:      http://0.0.0.0:8080
+
+ ✓ Starting...
+ ✓ Ready in 487ms
 ```
 
 ####  🌍 Open in a Web Browser

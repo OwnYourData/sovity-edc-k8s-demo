@@ -73,7 +73,7 @@ Perform the following steps to deploy the connector:
     ```bash
     kubectl apply -f deployment.yaml
     ```
-    *Note:* wait for the pod to start and you see in the log something similar to:
+    *Note:* wait for the pod to start and you see in the logs (`kubectl logs -n edc-provider deployment/edc-provider`) something similar to:
     ```
     [INFO] Log4jMonitor - Runtime 0198d758-aa89-75bf-a294-4b0d78893404 ready
     ```
@@ -120,7 +120,7 @@ SLF4J(W): See https://www.slf4j.org/codes.html#noProviders for further details.
 #### 🌐 API Access Test
 Make sure the `PROVIDER_API_KEY` environment variable is still exported in your shell session.
 *Note:* to access the public instance use
-`export PROVIDER_API_KEY="5b6e4f5d12ab67c44c711fb96c1da7507d60f4b24dd5569228664aaa5271d024"
+`export PROVIDER_API_KEY="5b6e4f5d12ab67c44c711fb96c1da7507d60f4b24dd5569228664aaa5271d024"`
 
 ```bash
 curl -H "X-Api-Key: $PROVIDER_API_KEY" https://edc-provider.ownyourdata.eu/management/wrapper/ui/pages/dashboard-page
