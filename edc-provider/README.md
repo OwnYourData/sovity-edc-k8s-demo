@@ -29,13 +29,13 @@ Before you start, gather the following information:
 
 Perform the following steps to deploy the connector:
 1) create namespace `edc-provider`:
-  ```bash
-  kubectl apply -f namespace.yaml
-  ```
-  *Note:* To undo any of the following steps, delete the namespace and start over.
-  ```bash
-  kubectl delete namespace edc-provider
-  ```
+    ```bash
+    kubectl apply -f namespace.yaml
+    ```
+    *Note:* To undo any of the following steps, delete the namespace and start over.
+    ```bash
+    kubectl delete namespace edc-provider
+    ```
 
 2) create `provider-secrets.yaml` by supplying your Postgres password and generating a new API key using the following [script](create-secret.sh):
     ```bash
@@ -174,10 +174,10 @@ Once the connector is successfully running, you can deploy the UI:
     kubectl apply -f deployment-ui.yaml
     ```
 2) apply `service-ui.yaml` and `ingress-ui.yaml`:
-  ```bash  
-  kubectl apply -f service-ui.yaml
-  kubectl apply -f ingress-ui.yaml
-  ```
+    ```bash  
+    kubectl apply -f service-ui.yaml
+    kubectl apply -f ingress-ui.yaml
+    ```
 
 ### 🔍 Verifying UI Deployment
 
