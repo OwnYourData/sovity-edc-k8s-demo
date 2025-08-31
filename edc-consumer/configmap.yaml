@@ -14,7 +14,7 @@ data:
   EDC_DATABASE_NAME: "edc_consumer"
   EDC_DATABASE_USER: "postgres"
   EDC_API_MANAGEMENT_HEALTH_CHECK_ENABLED: "true"
-  EDC_PARTICIPANT_ID: "did:web:oydid.ownyourdata.eu:zQmcEcBqkCNqp8JjDw3koQXcXhRySRUC9VqgQehvsu8yatA"
+  EDC_PARTICIPANT_ID: "did:web:did.oydapp.eu:z5y5xtgBR11CcZxjZ76kgm85r"
   sovity.deployment.kind: "control-plane-with-integrated-data-plane"
   sovity.management.api.iam.kind: "management-iam-api-key"
   sovity.dataspace.kind: "sovity-mock-iam"

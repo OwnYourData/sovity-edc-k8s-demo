@@ -1,6 +1,6 @@
 # create did:oyd
-echo '' | oydid create -k p256
-# did:oyd:zQmUH1XaDWwsupdRH5jLDGkSoizqECNCibrZzMuqbsRkCQB
+echo '' | oydid create -k p256 --digest blake2b-16
+# did:oyd:z5y4pXCqwpwdGT3yduQh3Skuq
 
 # use as did:web
-did:web:oydid.ownyourdata.eu:zQmUH1XaDWwsupdRH5jLDGkSoizqECNCibrZzMuqbsRkCQB
+did:web:did.oydapp.eu:z5y4pXCqwpwdGT3yduQh3Skuq
